@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/** Exposes quiz creation, retrieval, and submission endpoints. */
 @RestController
 @RequestMapping("quiz")
 public class QuizController {
@@ -16,32 +17,27 @@ public class QuizController {
     @Autowired
     QuizService quizService;
 
-    /** Create a Quiz from Questions Table in DB
-    quiz/create?questionCategory=java&numQuestions=1&title=FirstQ */
+    /** Creates a quiz from randomly selected questions in the requested category. */
     @PostMapping("create")
     public ResponseEntity<String> startCreateQuiz(@RequestParam String questionCategory,
                                           @RequestParam int numQuestions,
-                                          @RequestParam String title){
+                                          @RequestParam String title) {
 
-        return quizService.createQuiz(questionCategory,numQuestions,title);
+        return quizService.createQuiz(questionCategory, numQuestions, title);
     }
 
-
-    /** Get a Wrapped Quiz Object from the Quiz Table in DB
-        -rightAnswer -difficultyLevel -questionCategory */
+    /** Returns quiz questions without exposing their correct answers. */
     @GetMapping("get/{id}")
-    public ResponseEntity<List<QuestionWrapper>> startGetQuiz(@PathVariable Integer id){
+    public ResponseEntity<List<QuestionWrapper>> startGetQuiz(@PathVariable Integer id) {
 
         return quizService.getQuiz(id);
     }
 
-
-    /** Check UserResponse to Quiz rightAnswer and get a score */
+    /** Submits selected options for scoring. */
     @PostMapping("submit/{id}")
     public ResponseEntity<String> submitQuiz(@PathVariable Integer id,
-                                             @RequestBody List<UserResponse> responseList){
+                                             @RequestBody List<UserResponse> responseList) {
 
         return quizService.calcResult(id, responseList);
     }
-
 }

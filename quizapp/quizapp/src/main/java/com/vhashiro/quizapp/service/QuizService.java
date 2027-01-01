@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
+/** Defines quiz creation, retrieval, and scoring operations. */
 public interface QuizService {
 
     ResponseEntity<String> createQuiz(String questionCategory,int numQuestions, String title);

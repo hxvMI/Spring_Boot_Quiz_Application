@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/** Creates quizzes, prepares questions for clients, and calculates submitted scores. */
 @Service
 public class QuizServiceImpl implements QuizService {
 
@@ -24,9 +25,7 @@ public class QuizServiceImpl implements QuizService {
     @Autowired
     private QuizRepository quizRepository;
 
-    /** Get [Questions List] from [DataBase]
-     *  Store them in [Quiz object]
-     *  Save new [Quiz object] to [Quiz DataBase] */
+    /** Selects random questions by category and persists a new quiz. */
     @Override
     public ResponseEntity<String> createQuiz(String questionCategory, int numQuestions, String title) {
 
@@ -42,23 +41,17 @@ public class QuizServiceImpl implements QuizService {
         return new ResponseEntity<>("Created new Quiz", HttpStatus.CREATED);
     }
 
-    /** Find a [Quiz] via ID
-     *  Get [Question objects list] from [Quiz object]
-     *  Store necessary [Question values] in [QuestionWrapper variables]
-     *  Return [QuestionWrapper list] */
+    /** Converts stored questions into client-facing wrappers without answer fields. */
     @Override
     public ResponseEntity<List<QuestionWrapper>> getQuiz(Integer id) {
 
-        //Optional in case no matching ID is found
-        //Get Quiz Object from DB
         Optional<Quiz> quiz = quizRepository.findById(id);
 
-        //Get List<Question> from Quiz Object
+        // Retrieve the stored question list.
         List<Question> questionsFromDB = quiz.get().getQuestionsList();
-        List<QuestionWrapper> questionForUser = new ArrayList<>();//List -extra info
+        List<QuestionWrapper> questionForUser = new ArrayList<>();
 
-        //Convert every Question to QuestionWrapper
-        //Add wrapped Question to questionForUser List
+        // Expose only IDs, question text, and answer options.
         for (Question question : questionsFromDB) {
             QuestionWrapper questionWrapper = new QuestionWrapper(
                     question.getQuestionID(),
@@ -74,11 +67,7 @@ public class QuizServiceImpl implements QuizService {
         return new ResponseEntity<>(questionForUser, HttpStatus.OK);
     }
 
-    /**
-     * Find a [Quiz] via ID
-     * Get [Question objects list] from [Quiz object]
-     * Compare [rightAnswer] of [Question objects] to [userResponse selectedOptions]
-     */
+    /** Compares submitted options with correct answers in question-list order. */
     @Override
     public ResponseEntity<String> calcResult(Integer id, List<UserResponse> responseList) {
         Optional<Quiz> quizFromDB = quizRepository.findById(id);
@@ -86,7 +75,7 @@ public class QuizServiceImpl implements QuizService {
         int score = 0;
         int currQuestion = 0;
 
-        for (UserResponse response : responseList){
+        for (UserResponse response : responseList) {
             String rightAnswer = questionList.get(currQuestion).getRightAnswer();
             String selectedOption = response.getSelectedOption();
 
@@ -97,7 +86,6 @@ public class QuizServiceImpl implements QuizService {
 
         String result = "Score is: " + score + " out of " + questionList.size();
 
-        return new ResponseEntity<>(result,HttpStatus.OK);
+        return new ResponseEntity<>(result, HttpStatus.OK);
     }
-
 }

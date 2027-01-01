@@ -11,52 +11,44 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Implements question management using the Spring Data repository. */
 @Service
 public class QuestionServiceImpl implements QuestionService {
 
     @Autowired
     private QuestionRepository questionRepository;
 
-    /** Uses questionRepository built-in method .findAll()
-     *  to get all [Question objects] from Table in DB
-     *
-     *  returns
-     *  ResponseEntity<>(Data, HttpStatus.OK)
-     *  returns a ResponseEntity containing the <list<Questions>> + a HttpStatus code */
+    /** Retrieves all questions; returns a bad request response if retrieval fails. */
     @Override
     public ResponseEntity<List<Question>> getQuestionsList() {
         try {
             return new ResponseEntity<>(questionRepository.findAll(), HttpStatus.OK);
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
     }
 
-    /** Uses custom QuestionRepository method to get
-     *  [Question objects] from Table in DB
-     *  that match the categoryName  */
+    /** Retrieves questions that match the requested category. */
     @Override
     public ResponseEntity<List<Question>> getQuestionsListCategory(String categoryName) {
-        try{
+        try {
             return new ResponseEntity<>(questionRepository.findByQuestionCategory(categoryName), HttpStatus.OK);
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
     }
 
-    /** Uses questionRepository built-in method .save()
-     *  to save a [Question object] to Table in DB  */
+    /** Saves a new question and returns the existing status response. */
     @Override
     public ResponseEntity<String> addQuestion(Question question) {
-        try{
+        try {
             questionRepository.save(question);
             return new ResponseEntity<>("successful add", HttpStatus.CREATED);
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return new ResponseEntity<>("failed add", HttpStatus.BAD_REQUEST);
     }
-
 }

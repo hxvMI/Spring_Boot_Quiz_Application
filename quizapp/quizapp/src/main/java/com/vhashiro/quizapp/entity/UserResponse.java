@@ -2,8 +2,7 @@ package com.vhashiro.quizapp.entity;
 
 import lombok.*;
 
-
-//Doesn't have to be an ENTITY since we are not storing the UserResponse
+/** Represents submitted answer data; it is not persisted as an entity. */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -11,5 +10,4 @@ public class UserResponse {
 
     private Integer id;
     private String selectedOption;
-
 }
